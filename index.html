@@ -704,6 +704,14 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 */
+.board-window{position:relative;display:block;width:100%;aspect-ratio:2;overflow:hidden;border-radius:10px;background:#0c141b;isolation:isolate}
+.board-window:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 54%,transparent 42%,rgba(4,14,24,.24) 100%),linear-gradient(180deg,#07152466,transparent 28%,transparent 84%,#07152444);box-shadow:inset 0 0 0 1px #ffffff1a;border-radius:inherit}
+.folio[href$="energy-tiles"] .board-window img,#hardware-view .board-window img{position:absolute;display:block;max-width:none;width:184%;height:auto;aspect-ratio:auto;left:50%;top:50%;border:0;border-radius:0;transform-origin:65% 32%;transform:translate(-65%,-32%) rotate(-3.6deg);filter:brightness(1.13) contrast(1.11) saturate(.91)}
+#hardware-view .board-window{aspect-ratio:2.68}
+#hardware-view .board-window img{width:119%;transform-origin:50% 29.8%;transform:translate(-50%,-29.8%) rotate(-3.6deg)}
+#hardware-view figcaption{color:#bdcad5;line-height:1.55;font-size:.95rem;margin-top:.7rem}
+.drawing-switch{flex-wrap:wrap;row-gap:.4rem}
+@media(max-width:540px){.drawing-switch{gap:.65rem}.drawing-switch button{font-size:.84rem}.drawing-switch .ic{display:none}}
 </style>
   <link rel="canonical" href="https://hamzamunir-12.github.io/">
 </head>
@@ -1107,8 +1115,8 @@ function displayProjects(discipline) {
   projectList.dataset.count = filtered.length;
   const card=p=>`
     <a class="folio" href="#project/${p.id}" aria-label="Read case study: ${p.title}" aria-haspopup="dialog">
-      <figure><img src="${images[p.image]}" alt="${p.id==='energy-tiles'?'Rectifier board on the tile prototype':p.alt}">
-      <figcaption>${p.id==='energy-tiles'?'Prototype photograph · NED, 2022':p.kind}</figcaption></figure>
+      <figure>${p.id==='energy-tiles'?boardPhoto():`<img src="${images[p.image]}" alt="${p.alt}">`}
+      <figcaption>${p.id==='energy-tiles'?'Rectifier board detail · NED, 2022':p.kind}</figcaption></figure>
       <div class="org mono">${p.org}</div>
       <h3>${p.title}</h3>
       <p>${p.summary}</p>
@@ -1157,14 +1165,19 @@ const article = $('article',dialog);
 const closeCase = $('.dialog-top button',dialog);
 let opener = null;
 
+function boardPhoto(){
+  return `<span class="board-window"><img src="${images['board.jpeg']}" alt="Blue terminal blocks, black bridge rectifiers and wiring on our piezoelectric tile prototype"></span>`;
+}
 function tileViews() {
-  return `<section class="tile-views" aria-label="Engineering drawings">
-    <div class="drawing-switch" role="group" aria-label="Choose a drawing">
-      <button type="button" aria-pressed="true" aria-controls="assembly-view" data-view="assembly-view">${icon('layers')}Tile assembly</button>
+  return `<section class="tile-views" aria-label="Prototype and engineering drawings">
+    <div class="drawing-switch" role="group" aria-label="Choose a prototype view">
+      <button type="button" aria-pressed="true" aria-controls="hardware-view" data-view="hardware-view">${icon('photo')}Prototype</button>
+      <button type="button" aria-pressed="false" aria-controls="assembly-view" data-view="assembly-view">${icon('layers')}Tile assembly</button>
       <button type="button" aria-pressed="false" aria-controls="pcb-view" data-view="pcb-view">${icon('chip')}PCB layout</button>
     </div>
     <div class="drawing-panel" aria-live="polite">
-      <figure id="assembly-view">
+      <figure id="hardware-view">${boardPhoto()}<figcaption><b>Rectifier board during assembly.</b> The blue terminal blocks connect the tile leads to the rectifier circuits. Photograph from our NED capstone report, 2022.</figcaption></figure>
+      <figure id="assembly-view" hidden>
         <div class="plate"><picture><source media="(max-width: 685px)" srcset="${images['tile-compact.svg']}"><img src="${images['tile-assembly.svg']}" alt="Exploded drawing showing an acrylic pressure plate above 30 silicone contacts and piezoelectric discs arranged in six columns of five on a base plate."></picture></div>
         <figcaption><b>Technical illustration.</b> One of our two tiles, shown with the acrylic plate lifted to reveal the 30 contact points. The spacing is schematic.</figcaption>
         <ol class="tile-key" aria-label="Illustration key">
@@ -1231,7 +1244,7 @@ function caseSections(p){
     if(p.id==='analog-ic' && i===2) section+=gainExample();
     if(p.id==='energy-tiles'&&i===4) section+=`<section class="audit"><div class="mono">Firmware review · Synthetic input</div><h3>Where did the small readings go?</h3><p>Our report listed <code>Watt</code> as an integer. In a software check, a test input of 3.125 V and about 26.4 mA produced a calculated value of 0.082 W. Converting that value to an integer dropped the entire fractional part.</p><pre><code>int w = v * i;    <span>// 0 W</span>
 float p = v * i;  <span>// ≈ 0.082 W</span></code></pre><p>The check used simulated inputs. The original sketch samples voltage separately from the current range, so multiplying the two cannot establish energy per step.</p></section>`;
-    if(p.id==='energy-tiles'&&i===2) section+=`<figure class="real"><img src="${images['board.jpeg']}" alt="Wired rectifiers and terminal blocks on our prototype"><figcaption>Our rectifier board during assembly · NED team report, 2022</figcaption></figure>`;
+
     return section;
   }).join('');
 }
